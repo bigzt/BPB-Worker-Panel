@@ -1,0 +1,48 @@
+name: Build obfuscated release
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - src/**
+      - scripts/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/build-obfuscated-release.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build dist artifact
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build obfuscated worker
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Show generated files
+        run: ls -lah dist
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bpb-worker-panel-obfuscated-dist
+          path: dist/**
+          if-no-files-found: error
